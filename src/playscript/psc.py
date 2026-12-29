@@ -3,6 +3,7 @@
 import re
 import warnings
 from enum import Enum
+from typing import Iterable, List, Optional, Sequence, Union
 
 
 class PScLineType(Enum):
@@ -34,7 +35,9 @@ class PScLine:
     # In addition, space character is used as name-text delimiter implicitly.
     _dlg_brackets = ('「', '」')
 
-    def __init__(self, line_type, name=None, text=None):
+    def __init__(self, line_type: Union[PScLineType, int],
+                 name: Optional[str] = None,
+                 text: Optional[str] = None) -> None:
         """コンストラクタ
 
         Parameters
@@ -72,8 +75,9 @@ class PScLine:
             self.text = text
 
     @classmethod
-    def from_text(cls, line_type, text, *, default_name='*',
-                  dlg_brackets=None):
+    def from_text(cls, line_type: PScLineType, text: str, *,
+                  default_name: str = '*',
+                  dlg_brackets: Optional[Sequence[str]] = None) -> 'PScLine':
         """行の種類と文字列から、台本行オブジェクトを作る
 
         Parameters
@@ -84,7 +88,7 @@ class PScLine:
             行を表す文字列
         default_name : str
             名前部分を切り出せない場合に使う名前
-        dlg_brackets : list-like[str]
+        dlg_brackets : Optional[Sequence[str]]
             開き括弧とみなす文字と、閉じ括弧とみなす文字
 
         Returns
@@ -131,7 +135,7 @@ class PScLine:
 
         return cls(line_type, text=text)
 
-    def __str__(self):
+    def __str__(self) -> str:
         attrs = [self.type.name]
         if hasattr(self, 'name'):
             attrs.append(repr(self.name))
@@ -144,7 +148,9 @@ class PScLine:
 class PSc:
     """台本クラス
     """
-    def __init__(self, title='', author='', chars=[], lines=[]):
+    def __init__(self, title: str = '', author: str = '',
+                 chars: Iterable[str] = [],
+                 lines: Iterable[PScLine] = []) -> None:
         """コンストラクタ
 
         Parameters
@@ -153,9 +159,9 @@ class PSc:
             題名
         author : str
             著者名
-        chars : list-like[str]
+        chars : Iterable[str]
             登場人物のリスト
-        lines : list-like[PScLine]
+        lines : Iterable[PScLine]
             台本行オブジェクトのリスト (イテラブル)
         """
         self.title = title
@@ -165,12 +171,12 @@ class PSc:
         self.lines = list(lines)
 
     @classmethod
-    def from_lines(cls, lines):
+    def from_lines(cls, lines: Iterable[PScLine]) -> 'PSc':
         """台本行オブジェクトのリストから台本オブジェクトを作る
 
         Parameters
         ----------
-        lines : list-like[PScLine]
+        lines : Iterable[PScLine]
             台本行オブジェクトのリスト (イテラブル)
 
         Returns
@@ -180,7 +186,9 @@ class PSc:
         return cls(lines=lines)
 
     @classmethod
-    def lines_from_types_and_texts(cls, line_types, texts):
+    def lines_from_types_and_texts(
+        cls, line_types: Iterable[PScLineType], texts: Iterable[str]
+    ) -> List[PScLine]:
         """行の種類と文字列から、台本行オブジェクトのリストを作る
 
         このメソッドは非推奨です。
@@ -193,19 +201,21 @@ class PSc:
         return lines_from_types_and_texts(line_types, texts)
 
 
-def lines_from_types_and_texts(line_types, texts):
+def lines_from_types_and_texts(
+    line_types: Iterable[PScLineType], texts: Iterable[str]
+) -> List[PScLine]:
     """行の種類と文字列から、台本行オブジェクトのリストを作る
 
     Parameters
     ----------
-    line_types : list-like[PScLineType]
+    line_types : Iterable[PScLineType]
         行の種類のリスト (イテラブル)
-    texts : list-like[str]
+    texts : Iterable[str]
         行のテキストのリスト (イテラブル)
 
     Returns
     -------
-    台本行オブジェクトのリスト : list[PScLine]
+    台本行オブジェクトのリスト : List[PScLine]
     """
     lines = []
     for line_type, text in zip(line_types, texts):
