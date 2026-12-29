@@ -1,4 +1,5 @@
 import json
+from typing import Any, Callable, Dict, IO, Type, Union
 
 from .. import PScLineType, PScLine, PSc
 
@@ -45,7 +46,9 @@ class _PScEncoder(_PScObjEncoder, _PScLineObjEncoder):
     pass
 
 
-def psc_dump(psc, fp, cls=_PScEncoder, ensure_ascii=False, **kwargs):
+def psc_dump(psc: PSc, fp: IO[str],
+             cls: Type[json.JSONEncoder] = _PScEncoder,
+             ensure_ascii: bool = False, **kwargs: Any) -> None:
     """台本オブジェクトをシリアライズして JSON ファイルに書き出す
 
     Parameters
@@ -66,7 +69,8 @@ def psc_dump(psc, fp, cls=_PScEncoder, ensure_ascii=False, **kwargs):
     json.dump(psc, fp, **kwargs)
 
 
-def psc_dumps(psc, cls=_PScEncoder, ensure_ascii=False, **kwargs):
+def psc_dumps(psc: PSc, cls: Type[json.JSONEncoder] = _PScEncoder,
+              ensure_ascii: bool = False, **kwargs: Any) -> str:
     """台本オブジェクトをシリアライズして JSON 文字列に書き出す
 
     Parameters
@@ -127,7 +131,9 @@ def _psc_hook(obj):
     return obj
 
 
-def psc_load(fp, object_hook=_psc_hook, **kwargs):
+def psc_load(fp: IO[Any],
+             object_hook: Callable[[Dict[str, Any]], Any] = _psc_hook,
+             **kwargs: Any) -> PSc:
     """JSON ファイルをデシリアライズして台本オブジェクトを生成する
 
     Parameters
@@ -147,7 +153,9 @@ def psc_load(fp, object_hook=_psc_hook, **kwargs):
     return json.load(fp, **kwargs)
 
 
-def psc_loads(s, object_hook=_psc_hook, **kwargs):
+def psc_loads(s: Union[str, bytes, bytearray],
+              object_hook: Callable[[Dict[str, Any]], Any] = _psc_hook,
+              **kwargs: Any) -> PSc:
     """JSON 文字列をデシリアライズして台本オブジェクトを生成する
 
     Parameters

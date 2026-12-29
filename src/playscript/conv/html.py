@@ -1,12 +1,15 @@
 import pathlib
 import re
 from functools import lru_cache
+from typing import Dict, Optional, Union
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, Template
+
+from .. import PSc, PScLineType
 
 
 @lru_cache
-def class_name(line_type):
+def class_name(line_type: PScLineType) -> str:
     """台本行の種類を HTML の class 名に変換するフィルタ
     """
     map2class = {
@@ -26,7 +29,7 @@ def class_name(line_type):
     return map2class[line_type.name]
 
 
-def esc_spc(s):
+def esc_spc(s: str) -> str:
     """空白文字をエスケープするフィルタ
     """
     escaped = re.sub(r'\r?\n', '<br>', s)
@@ -35,14 +38,14 @@ def esc_spc(s):
 
 
 @lru_cache
-def template_dir():
+def template_dir() -> pathlib.Path:
     """テンプレートのディレクトリを取得する
     """
     dir = pathlib.Path(__file__).resolve().parent / 'templates/html'
     return dir
 
 
-def get_template(dir, file_name):
+def get_template(dir: Union[str, pathlib.Path], file_name: str) -> Template:
     """HTML テンプレートを取得する
     """
     loader = FileSystemLoader(dir)
@@ -54,14 +57,14 @@ def get_template(dir, file_name):
 
 
 @lru_cache
-def default_template():
+def default_template() -> Template:
     """デフォルトの HTML テンプレートを取得する
     """
     return get_template(template_dir(), 'default.html')
 
 
 @lru_cache
-def default_css():
+def default_css() -> str:
     """デフォルトのスタイルシートを取得する
     """
     files = ['app.css', 'psc.css']
@@ -74,7 +77,7 @@ def default_css():
 
 
 @lru_cache
-def default_js():
+def default_js() -> str:
     """デフォルトの JavaScript を取得する
     """
     files = ['app.js', 'init.js', 'psc.js']
@@ -86,7 +89,9 @@ def default_js():
     return '<script type="text/javascript">\n' + js + '</script>'
 
 
-def psc_to_html(psc, title=None, template=None, css=None, js=None):
+def psc_to_html(psc: PSc, title: Optional[str] = None,
+                template: Optional[Template] = None,
+                css: Optional[str] = None, js: Optional[str] = None) -> str:
     """台本オブジェクトから HTML を生成する
 
     Parameters
@@ -95,14 +100,14 @@ def psc_to_html(psc, title=None, template=None, css=None, js=None):
         ソースとなる台本オブジェクト
     title : str
         HTML のタイトル
-    template : str
+    template : Optional[Template]
         HTML テンプレート
     css : str
         スタイルシート部分の HTML
     js : str
         JavaScript 部分の HTML
     """
-    context = {'lines': psc.lines}
+    context: Dict[str, object] = {'lines': psc.lines}
     context['toc_items'] = []
     context['title'] = title if title else psc.title
     context['css'] = css if css else default_css()

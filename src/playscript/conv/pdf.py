@@ -1,5 +1,6 @@
 from collections import namedtuple
 import io
+from typing import Callable, Optional, Tuple, Union
 
 from reportlab.lib.pagesizes import portrait, A5
 from reportlab.lib.units import cm
@@ -7,17 +8,22 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfgen import canvas
 
-from .. import PScLineType
+from .. import PSc, PScLine, PScLineType
 
-_Size = namedtuple('Size', 'w h')
+Size = namedtuple('Size', 'w h')
 
 
 class PageMan:
     """PDF ストリーム生成クラス
     """
-    def __init__(self, size, margin=None, upper_space=None,
-                 font_name='HeiseiMin-W3', num_font_name='Times-Roman',
-                 font_size=10.0, line_space=None, before_init_page=None):
+    def __init__(self, size: Tuple[float, float],
+                 margin: Optional[Tuple[float, float]] = None,
+                 upper_space: Optional[float] = None,
+                 font_name: str = 'HeiseiMin-W3',
+                 num_font_name: str = 'Times-Roman',
+                 font_size: float = 10.0, line_space: Optional[float] = None,
+                 before_init_page: Optional[Callable[['PageMan'], None]] = None
+                 ) -> None:
         """コンストラクタ
 
         Parameters
@@ -41,13 +47,13 @@ class PageMan:
         """
 
         # 属性の設定
-        self.size = _Size(*size)
+        self.size = Size(*size)
         self.font_name = font_name
         self.num_font_name = num_font_name
         self.font_size = font_size
         self.before_init_page = before_init_page
 
-        self.margin = _Size(*margin) if margin else _Size(2 * cm, 2 * cm)
+        self.margin = Size(*margin) if margin else Size(2 * cm, 2 * cm)
         self.upper_space = self.size.h / 4 if upper_space is None \
             else upper_space
         self.line_space = self.font_size * 0.95 if line_space is None \
@@ -94,14 +100,14 @@ class PageMan:
         """
         self.canvas.showPage()
 
-    def close(self):
+    def close(self) -> None:
         """PDF ストリームへの書き出しを終了する
         """
         self._commit_page()
         self.canvas.save()
         self.pdf.seek(0)
 
-    def save(self, file_name):
+    def save(self, file_name: str) -> None:
         """PDF ストリームをファイルに出力する
         """
         with open(file_name, 'wb') as f:
@@ -189,20 +195,20 @@ class PageMan:
         l_idx = self._draw_single_line(l_idx, line, indent=indent)
         return l_idx
 
-    def draw_title(self, l_idx, ttl_line):
+    def draw_title(self, l_idx: int, ttl_line: PScLine) -> int:
         """題名を PDF ストリームに書き出す
         """
         indent = self.font_size * 7
         l_idx = self._draw_lines(l_idx, ttl_line.text, indent=indent)
         return l_idx
 
-    def draw_author(self, l_idx, athr_line):
+    def draw_author(self, l_idx: int, athr_line: PScLine) -> int:
         """著者名を PDF ストリームに書き出す
         """
         self._draw_line_bottom(l_idx, athr_line.text)
         return l_idx + 1
 
-    def draw_charsheadline(self, l_idx, chead_line):
+    def draw_charsheadline(self, l_idx: int, chead_line: PScLine) -> int:
         """登場人物見出し行を PDF ストリームに書き出す
         """
         # インデント (8文字分)
@@ -212,7 +218,7 @@ class PageMan:
         l_idx = self._draw_single_line(l_idx, chead_line.text, indent=indent)
         return l_idx
 
-    def draw_character(self, l_idx, char_line):
+    def draw_character(self, l_idx: int, char_line: PScLine) -> int:
         """登場人物行を PDF ストリームに書き出す
         """
         name = char_line.name
@@ -236,7 +242,9 @@ class PageMan:
             l_idx, text, indent=indent, first_indent=first_indent)
         return l_idx
 
-    def draw_slugline(self, l_idx, hx_line, number=None, border=False):
+    def draw_slugline(self, l_idx: int, hx_line: PScLine,
+                      number: Optional[Union[int, str]] = None,
+                      border: bool = False) -> int:
         """柱を PDF ストリームに書き出す
         """
         # テキストを1行として書き出す
@@ -272,14 +280,14 @@ class PageMan:
 
         return l_idx
 
-    def draw_direction(self, l_idx, drct_line):
+    def draw_direction(self, l_idx: int, drct_line: PScLine) -> int:
         """ト書き行を PDF ストリームに書き出す
         """
         indent = self.font_size * 7
         l_idx = self._draw_lines(l_idx, drct_line.text, indent=indent)
         return l_idx
 
-    def draw_dialogue(self, l_idx, dlg_line):
+    def draw_dialogue(self, l_idx: int, dlg_line: PScLine) -> int:
         """セリフ行を PDF ストリームに書き出す
         """
         name = dlg_line.name
@@ -301,20 +309,20 @@ class PageMan:
             l_idx, text, indent=indent, first_indent=first_indent)
         return l_idx
 
-    def draw_endmark(self, l_idx, endmk_line):
+    def draw_endmark(self, l_idx: int, endmk_line: PScLine) -> int:
         """エンドマークを PDF ストリームに書き出す
         """
         self._draw_line_bottom(l_idx, endmk_line.text)
         return l_idx + 1
 
-    def draw_comment(self, l_idx, cmmt_line):
+    def draw_comment(self, l_idx: int, cmmt_line: PScLine) -> int:
         """コメント行を PDF ストリームに書き出す
         """
         indent = self.font_size * 7
         l_idx = self._draw_lines(l_idx, cmmt_line.text, indent=indent)
         return l_idx
 
-    def draw_empty(self, l_idx, empty_line):
+    def draw_empty(self, l_idx: int, empty_line: PScLine) -> int:
         """空行を PDF ストリームに書き出す
         """
         # 空文字列を1行として書き出す
@@ -322,7 +330,7 @@ class PageMan:
         return l_idx
 
 
-def _get_h2_letter(h2_count):
+def _get_h2_letter(h2_count: int) -> str:
     if h2_count < 1:
         return ''
     h2_letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -332,10 +340,14 @@ def _get_h2_letter(h2_count):
     return _get_h2_letter(q) + h2_letters[s]
 
 
-def psc_to_pdf(psc, size=None, margin=None, upper_space=None,
-               font_name='HeiseiMin-W3', num_font_name='Times-Roman',
-               font_size=10.0, line_space=None, before_init_page=None,
-               draw_page_num=True):
+def psc_to_pdf(psc: PSc, size: Optional[Tuple[float, float]] = None,
+               margin: Optional[Tuple[float, float]] = None,
+               upper_space: Optional[float] = None,
+               font_name: str = 'HeiseiMin-W3',
+               num_font_name: str = 'Times-Roman',
+               font_size: float = 10.0, line_space: Optional[float] = None,
+               before_init_page: Optional[Callable[[PageMan], None]] = None,
+               draw_page_num: bool = True) -> io.BytesIO:
     """台本オブジェクトから PDF ストリームを生成する
 
     Parameters

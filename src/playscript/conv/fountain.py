@@ -1,12 +1,15 @@
+from typing import Container
+
 from fountain import fountain
 
 from .. import PScLineType, PScLine, PSc
 
 
 def psc_from_fountain(
-    s, empty_line=False, charsheadline=['登場人物'], charlines_break=False,
-    default_name='*'
-):
+    s: str, empty_line: bool = False,
+    charsheadline: Container[str] = ['登場人物'],
+    charlines_break: bool = False, default_name: str = '*'
+) -> PSc:
     """Fountain 文字列から台本オブジェクトを生成する
 
     Parameters
@@ -15,7 +18,7 @@ def psc_from_fountain(
         Fountain 文字列
     empty_line : bool
         空行を空行として残すかどうか
-    charsheadline : list-like[str]
+    charsheadline : Container[str]
         登場人物見出し行とみなす文字列のリスト
     charlines_break : bool
         登場人物行が複数行に渡るかどうか
